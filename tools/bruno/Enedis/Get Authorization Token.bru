@@ -1,0 +1,33 @@
+meta {
+  name: Get Authorization Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{ENEDIS_BASE_URL}}/oauth2/v3/token
+  body: formUrlEncoded
+  auth: basic
+}
+
+headers {
+  Host: {{ENEDIS_HOST}}
+  User-Agent: Devisun
+}
+
+auth:basic {
+  username: {{ENEDIS_CLIENT_ID}}
+  password: {{ENEDIS_CLIENT_SECRET}}
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+}
+
+vars:post-response {
+  ENEDIS_TOKEN: res.body.access_token
+}
+
+settings {
+  encodeUrl: true
+}

@@ -1,0 +1,545 @@
+// cspell: word cuid
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator json {
+  provider  = "prisma-json-types-generator"
+  namespace = "PrismaJson"
+  allowAny  = false
+}
+
+model Organization {
+  id                                  String                               @id @default(uuid())
+  name                                String                               @unique
+  latitudeWorkshop                    Float                                @default(48.21220535923881)
+  longitudeWorkshop                   Float                                @default(-2.071089993599961)
+  aluminumSectionsACCable             AluminumSectionsACCable[]
+  copperSectionsACCable               CopperSectionsACCable[]
+  complianceCertificateFixedPrice     Int
+  complianceCertificateVariablePrices ComplianceCertificateVariablePrice[]
+  pricePerMeterDCCable                Float
+  timePerStringDCCable                Int
+  timePerMicroInverterDCCable         Int
+  dataInverter                        DataInverter[]
+  dataPanel                           DataPanel[]
+  designOfficePrice                   Float
+  distanceMinEdgePanel                Float
+  distanceBetween2Panels              Float
+  earthedSocketPrice                  Float
+  fuseBoxConnectionPrice              Float
+  fuseBoxVariablePrices               FuseBoxVariablePrice[]
+  routePricePerKm                     Float
+  users                               User[]
+  groundBondPricePerPanel             Float
+  implementationPrice                 Float
+  minutelyRateInEuro                  Float
+  quickQuotes                         QuickQuote[]
+  frozenQuickQuotes                   FrozenQuickQuote[]
+  securityPricePerkWc                 Float
+  sitePreparationPrice                Float
+  structure                           Structure[]
+  wasteManagementPrice                Float
+  maxAuthorizedPower                  Int
+  annualElectricityPriceGrowth        Float[]
+  dataConnectConsents                 DataConnectConsent[]
+  guestInvitations                    GuestInvitation[]
+  guestConsentVerificationTokens      GuestConsentVerificationToken[]
+  dataConsoElecConsent                DataConsoElecConsent[]
+}
+
+model ContactInformation {
+  id                    String    @id @default(uuid())
+  firstName             String
+  lastName              String
+  companyName           String
+  email                 String
+  phone                 String
+  createdAt             DateTime  @default(now())
+  additionalInformation String?
+  contactedAt           DateTime?
+}
+
+model Guest {
+  usagePointId                   String                          @id
+  createdAt                      DateTime                        @default(now())
+  firstName                      String?
+  lastName                       String
+  email                          String
+  phone                          String?
+  streetAddress                  String
+  postalCode                     String
+  city                           String
+  country                        String
+  dataConnectConsents            DataConnectConsent[]
+  dataConsoElecConsents          DataConsoElecConsent[]
+  longitude                      Float?
+  latitude                       Float?
+  consumptionCounterWithWeight   Float
+  daysWithNoConsumptionCount     Float
+  hourlyConsumption              Bytes
+  quickQuote                     QuickQuote[]
+  frozenQuickQuote               FrozenQuickQuote[]
+  guestConsentVerificationTokens GuestConsentVerificationToken[]
+  /// [IndividualElectricityPriceInDB]
+  individualElectricityPrice     Json?
+}
+
+model GuestInvitation {
+  id                   String                @id @default(uuid())
+  email                String
+  organizationId       String
+  organization         Organization          @relation(fields: [organizationId], references: [id])
+  dataConnectConsent   DataConnectConsent?
+  dataConsoElecConsent DataConsoElecConsent?
+}
+
+model GuestConsentVerificationToken {
+  token             String       @id @default(cuid())
+  expiresAt         DateTime
+  guestUsagePointId String
+  guest             Guest        @relation(fields: [guestUsagePointId], references: [usagePointId])
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id])
+}
+
+model DataConnectConsent {
+  state             String          @id @default(cuid())
+  consentDuration   String
+  isActive          Boolean
+  createdAt         DateTime        @default(now())
+  consentedAt       DateTime?
+  usagePointId      String?
+  guest             Guest?          @relation(fields: [usagePointId], references: [usagePointId])
+  organizationId    String
+  organization      Organization    @relation(fields: [organizationId], references: [id])
+  guestInvitationId String          @unique
+  guestInvitation   GuestInvitation @relation(fields: [guestInvitationId], references: [id])
+
+  @@index([organizationId])
+}
+
+model DataConsoElecConsent {
+  state                 String          @id @default(cuid())
+  consentDuration       String
+  isActive              Boolean
+  createdAndConsentedAt DateTime        @default(now())
+  usagePointId          String[]
+  guest                 Guest[]
+  organizationId        String
+  organization          Organization    @relation(fields: [organizationId], references: [id])
+  guestInvitationId     String          @unique
+  guestInvitation       GuestInvitation @relation(fields: [guestInvitationId], references: [id])
+  isProfessional        Boolean
+  firstName             String
+  lastName              String
+  streetAddress         String
+  postalCode            String
+  city                  String
+  signature             Bytes
+  gender                String
+  phone                 String?
+  email                 String?
+  siret                 String?
+  typeOfEntity          String?
+  companyName           String?
+  socialDenomination    String?
+  isAuthorized          Boolean?
+
+  @@index([organizationId])
+}
+
+model User {
+  id             String       @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String       @unique
+  password       String?
+  role           Role         @default(USER)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  organizationId String
+  QuickQuote     QuickQuote[]
+}
+
+enum Role {
+  ADMIN
+  SUPERUSER
+  USER
+}
+
+model PasswordResetToken {
+  token     String   @id @default(cuid())
+  email     String
+  expiresAt DateTime
+
+  @@unique([email, token])
+}
+
+model Structure {
+  id              String       @id @default(uuid())
+  label           String
+  timePerMicro    Int
+  timePerPanel    Int
+  timePerInverter Int
+  pricePerWc      Float
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  QuickQuote      QuickQuote[]
+
+  @@unique([organizationId, label])
+}
+
+model Rentability {
+  id                                                        String @id @default(uuid())
+  electricityResellPricePerkWhForExcessResellingRentability Float
+  electricityResellPricePerkWhForTotalResellingRentability  Float
+  powerMin                                                  Int
+  powerMax                                                  Int
+
+  @@unique([powerMin, powerMax])
+}
+
+model StateSubsidies {
+  id                            String @id @default(uuid())
+  stateSubsidiesTotalReselling  Float
+  stateSubsidiesExcessReselling Float
+  stateSubsidiesSelfSubsistence Float
+  powerMin                      Int
+  powerMax                      Int
+
+  @@unique([powerMin, powerMax])
+}
+
+model DataPanel {
+  id                  String       @id @default(uuid())
+  model               String
+  label               String
+  power               Float
+  xDimension          Float
+  yDimension          Float
+  price               Float
+  tension             Float
+  current             Float
+  yield               Float
+  bifacial            Boolean
+  weight              Float
+  materialGuarantee   Int
+  productionGuarantee Int
+  mark                Int
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id])
+  QuickQuote          QuickQuote[]
+
+  @@unique([organizationId, model, label])
+}
+
+model GlobalDataPanel {
+  // Help all our organizations to create their own panels
+  id                  String  @id @default(uuid())
+  model               String
+  label               String
+  power               Float
+  xDimension          Float
+  yDimension          Float
+  tension             Float
+  current             Float
+  yield               Float
+  bifacial            Boolean
+  weight              Float
+  materialGuarantee   Int
+  productionGuarantee Int
+
+  @@unique([model, label])
+}
+
+model DataInverter {
+  id              String           @id @default(uuid())
+  model           String
+  label           String
+  entry           Int
+  stringPerEntry  Int
+  currentMPP      Float
+  tensionMPPMin   Float
+  tensionMPPMax   Float
+  guarantee       Int
+  yield           Float
+  power           Float
+  price           Float
+  mark            Int
+  isMicroInverter Boolean
+  organizationId  String
+  organization    Organization     @relation(fields: [organizationId], references: [id])
+  chosenInverters ChosenInverter[]
+
+  @@unique([organizationId, model, label])
+}
+
+model GlobalDataInverter {
+  id              String  @id @default(uuid())
+  model           String
+  label           String
+  entry           Int
+  stringPerEntry  Int
+  currentMPP      Float
+  tensionMPPMin   Float
+  tensionMPPMax   Float
+  guarantee       Int
+  yield           Float
+  power           Float
+  isMicroInverter Boolean
+
+  @@unique([model, label])
+}
+
+model CopperSectionsACCable {
+  sectionMax          Int
+  sectionMin          Int
+  price               Float
+  timePerMeter        Int
+  sheathPricePerMeter Float
+  organization        Organization @relation(fields: [organizationId], references: [id])
+  organizationId      String
+
+  @@unique([organizationId, sectionMax, sectionMin])
+}
+
+model AluminumSectionsACCable {
+  sectionMax          Int
+  sectionMin          Int
+  price               Float
+  timePerMeter        Int
+  sheathPricePerMeter Float
+  organization        Organization @relation(fields: [organizationId], references: [id])
+  organizationId      String
+
+  @@unique([organizationId, sectionMax, sectionMin])
+}
+
+model ComplianceCertificateVariablePrice {
+  organizationId String
+  powerMax       Float
+  powerMin       Float
+  price          Float
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, powerMax, powerMin])
+}
+
+model FuseBoxVariablePrice {
+  organizationId String
+  powerMax       Int
+  powerMin       Int
+  price          Float
+  timeOnSite     Int
+  timeOnWorkShop Int
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, powerMax, powerMin])
+}
+
+model QuickQuote {
+  id                                    String           @id @default(uuid())
+  cableDistance                         Int
+  structureId                           String
+  structure                             Structure        @relation(fields: [structureId], references: [id])
+  drivingDistanceKilometers             Float
+  drivingTimeMinutes                    Int
+  installationLatitude                  Float
+  installationLongitude                 Float
+  organizationId                        String
+  creatorId                             String
+  createdAt                             DateTime         @default(now())
+  creator                               User             @relation(fields: [creatorId], references: [id])
+  organization                          Organization     @relation(fields: [organizationId], references: [id])
+  surfaces                              Surface[]
+  isAutomaticChoiceForPanels            Boolean          @default(true)
+  panelWantedCoefficientsSavingMoney    Float
+  panelWantedCoefficientsQuality        Float
+  panelWantedCoefficientsPower          Float
+  chosenPanelCountPerSurface            Int[]
+  chosenPanelOrientationPerSurface      String[]
+  chosenPanelId                         String?
+  chosenPanel                           DataPanel?       @relation(fields: [chosenPanelId], references: [id])
+  isAutomaticChoiceForInverters         Boolean          @default(true)
+  inverterWantedCoefficientsSavingMoney Float
+  inverterWantedCoefficientsQuality     Float
+  chosenInvertersInDatabase             ChosenInverter[]
+  powerLimit                            Float
+  priceLimit                            Float?
+  batteryCapacityInkWh                  Float
+  batteryPrice                          Float
+  isVirtualBattery                      Boolean
+  installationPowerForPvgisProduction   Float
+  hourlyProduction                      Bytes
+  isConsentGiven                        Boolean
+  quickQuoteName                        String
+  manuallyEnteredUsagePointId           String
+  customer                              Guest?           @relation(fields: [usagePointId], references: [usagePointId])
+  usagePointId                          String? // Needed, if not, we can't put a usagePointId without linking the quick quote to a customer
+  bankLoan                              Int?
+  bankLoanDuration                      Int?
+  bankLoanRate                          Float?
+  imageWithSolarPotential               String?
+  showSelfSubsistenceRentability        Boolean          @default(true)
+  showExcessResellingRentability        Boolean          @default(true)
+  showTotalResellingRentability         Boolean          @default(true)
+  totalPrice                            Float            @default(0)
+}
+
+model ChosenInverter {
+  quickQuoteId String
+  quickQuote   QuickQuote   @relation(fields: [quickQuoteId], references: [id])
+  inverterId   String
+  inverter     DataInverter @relation(fields: [inverterId], references: [id])
+  count        Int
+
+  @@id([quickQuoteId, inverterId])
+}
+
+model Surface {
+  id           String     @id @default(uuid())
+  quickQuoteId String
+  slope        Int
+  orientation  Int
+  quickQuote   QuickQuote @relation(fields: [quickQuoteId], references: [id])
+  dimensionX   Float
+  dimensionY   Float
+  obstacles    Obstacle[]
+}
+
+model Obstacle {
+  id        String  @id @default(uuid())
+  surfaceId String
+  surface   Surface @relation(fields: [surfaceId], references: [id])
+  offSetX   Float
+  offSetY   Float
+  width     Float
+  height    Float
+}
+
+model FrozenObstacle {
+  id            String        @id @default(uuid())
+  surfaceId     String
+  frozenSurface FrozenSurface @relation(fields: [surfaceId], references: [id])
+  offSetX       Float
+  offSetY       Float
+  width         Float
+  height        Float
+}
+
+model FrozenSurface {
+  id                    String           @id @default(uuid())
+  frozenQuickQuoteId    String
+  slope                 Int
+  surfaceOrientation    Int
+  frozenQuickQuote      FrozenQuickQuote @relation(fields: [frozenQuickQuoteId], references: [id])
+  dimensionX            Float
+  dimensionY            Float
+  frozenObstacles       FrozenObstacle[]
+  layout                String
+  totalPowerOnSurface   Float
+  totalPriceOnSurface   Float
+  pricePerWc            Float
+  weightPerSquaredMeter Float
+  panelNumberOnSurface  Int
+}
+
+model FrozenQuickQuote {
+  id                                       String                                    @id @default(uuid())
+  cableDistance                            Int
+  structureLabel                           String
+  organizationId                           String
+  createdAt                                DateTime
+  monthlyConsumptionProductionAverage      FrozenConsumptionProductionAverage[]
+  monthlyTotalConsumptionProduction        FrozenMonthlyTotalConsumptionProduction[]
+  batteryLevel                             Int[]
+  ///[ProportionProductionConsumed]
+  proportionProductionConsumed             Json?
+  ///[ProportionProductionConsumed]
+  proportionProductionLost                 Json?
+  ///[ProportionProductionConsumed]
+  proportionConsumptionBought              Json?
+  ///[ProportionProductionConsumed]
+  proportionConsumptionProduced            Json?
+  batteryCapacityInkWh                     Float
+  batteryPrice                             Float
+  isVirtualBattery                         Boolean
+  creatorName                              String
+  organization                             Organization                              @relation(fields: [organizationId], references: [id])
+  frozenSurfaces                           FrozenSurface[]
+  inverterLabel                            String
+  isMicroInverter                          Boolean
+  inverterModels                           String[]
+  numberOfInverterModels                   Int[] // number of models for each model, same order than above
+  inverterTotalPrice                       Float
+  isAutomaticChoiceForInverters            Boolean
+  inverterWantedCoefficientsQuality        Float
+  inverterWantedCoefficientsSavingMoney    Float
+  isAutomaticChoiceForPanels               Boolean                                   @default(true)
+  panelWantedCoefficientsSavingMoney       Float
+  panelWantedCoefficientsQuality           Float
+  panelWantedCoefficientsPower             Float
+  chosenPanelModel                         String
+  chosenPanelLabel                         String
+  totalPrice                               Float
+  totalPower                               Float
+  excessResellingRentabilityMonths         Int?
+  excessResellingStateSubsidies            Int
+  selfSubsistenceRentabilityMonths         Int?
+  selfSubsistenceStateSubsidies            Int
+  totalResellingRentabilityMonths          Int
+  totalResellingStateSubsidies             Int
+  isConsentGiven                           Boolean
+  quickQuoteName                           String
+  manuallyEnteredUsagePointId              String
+  usagePointId                             String?
+  customer                                 Guest?                                    @relation(fields: [usagePointId], references: [usagePointId])
+  bankLoan                                 Int?
+  bankLoanDuration                         Int?
+  bankLoanRate                             Float?
+  showSelfSubsistenceRentability           Boolean
+  showExcessResellingRentability           Boolean
+  showTotalResellingRentability            Boolean
+  cumulativeIncomesNoLoanTotalReselling    Float[]
+  cumulativeIncomesWithLoanTotalReselling  Float[]
+  cumulativeIncomesNoLoanExcessReselling   Float[]
+  cumulativeIncomesWithLoanExcessReselling Float[]
+  cumulativeIncomesNoLoanSelfSubsistence   Float[]
+  cumulativeIncomesWithLoanSelfSubsistence Float[]
+  pvArrayPrice                             Float // Price of panels and structure
+  fuseBoxPrice                             Float // Price of the fuse box
+  laborPrice                               Float // Price of the labor (on site and in the workshop)
+  cablePrice                               Float // Price of the cables (ac and dc)
+  otherPrice                               Float // Price of the rest
+  imageWithSolarPotential                  String?
+}
+
+model FrozenConsumptionProductionAverage {
+  id                 String           @id @default(uuid())
+  frozenQuickQuoteId String
+  month              String
+  day1               Float[]
+  day2               Float[]
+  day3               Float[]
+  day4               Float[]
+  day5               Float[]
+  day6               Float[]
+  day7               Float[]
+  averageConsumption Float[]
+  averageProduction  Float[]
+  frozenQuickQuote   FrozenQuickQuote @relation(fields: [frozenQuickQuoteId], references: [id])
+}
+
+model FrozenMonthlyTotalConsumptionProduction {
+  id                 String           @id @default(uuid())
+  frozenQuickQuoteId String
+  month              String
+  totalConsumption   Float
+  totalProduction    Float
+  frozenQuickQuote   FrozenQuickQuote @relation(fields: [frozenQuickQuoteId], references: [id])
+}

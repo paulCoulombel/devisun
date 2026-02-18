@@ -1,0 +1,25 @@
+meta {
+  name: Get Guest Contract
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{ENEDIS_BASE_URL}}/customers_upc/v5/usage_points/contracts?usage_point_id=14426627997067
+  body: none
+  auth: inherit
+}
+
+params:query {
+  usage_point_id: 14426627997067
+}
+
+headers {
+  Authorization: Bearer {{ENEDIS_TOKEN}}
+  Content-Type: application/json
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+}

@@ -1,0 +1,43 @@
+{
+  "version": "0.2",
+  "ignorePaths": [
+    "i18n/messages/*",
+    "tsconfig.tsbuildinfo",
+    "prisma/migrations/*",
+    "knowledge/plantuml",
+    "public/",
+    "scripts/itc.csv",
+    "scripts/cdc.csv",
+    "package.json",
+    "coverage/",
+    ".gitignore",
+    "cspell.json"
+  ],
+  "dictionaryDefinitions": [],
+  "dictionaries": [],
+  "words": [
+    "BISOL",
+    "coefs",
+    "dataconsoelec",
+    "defuzzification",
+    "Devisun",
+    "Enedis",
+    "ENPHASE",
+    "ESDEC",
+    "LONGI",
+    "magicui",
+    "nums",
+    "pvgis",
+    "ragot",
+    "sonner",
+    "SUNGROW",
+    "Sunpower",
+    "Tnorme",
+    "Tripower",
+    "typecheck",
+    "vaul",
+    "Zalila"
+  ],
+  "ignoreWords": [],
+  "import": []
+}

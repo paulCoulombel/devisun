@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Enedis",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

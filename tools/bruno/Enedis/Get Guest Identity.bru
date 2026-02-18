@@ -1,0 +1,24 @@
+meta {
+  name: Get Guest Identity
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{ENEDIS_BASE_URL}}/customers_i/v5/identity?usage_point_id=26584978546985
+  body: none
+  auth: inherit
+}
+
+params:query {
+  usage_point_id: 26584978546985
+}
+
+headers {
+  Authorization: Bearer {{ENEDIS_TOKEN}}
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+}

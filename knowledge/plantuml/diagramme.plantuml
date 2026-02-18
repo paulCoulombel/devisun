@@ -1,0 +1,447 @@
+@startuml diagramme
+class GlobalDR {
+    -panelCharac : PanelCharac
+    -inverterCharac : InverterCharac
+    -AC_cableCalculator : AC_CableCalculator
+    -consuelCalculator : ConsuelCalculator
+    -DC_cableCalculator : DC_CableCalculator
+    -route : Route
+    -fuseBoxCalculator : FuseBoxCalculator
+    -wasteManagedCalculator : WasteManagedCalculator
+    -groundBondCalculator : GroundBondCalculator
+    -designOfficeCalculator : DesignOfficeCalculator
+    -implementationCalculator : ImplementationCalculator
+    -sitePreparationCalculator : SitePreparationCalculator
+    -earthedSocketCalculator : EarthedSocketCalculator
+    -securityCalculator : SecurityCalculator
+    -structureCalculator : StructureCalculator
+    -stateBountyTotalReselling : StateBountyTotalReselling
+    -stateBountyExcessReselling : StateBountyExcessReselling
+    -rentabilityTotalReselling : RentabilityTotalReselling
+    -rentabilityExcessReselling : RentabilityExcessReselling
+    -timeSpentOnSite : int
+    -timeSpentOnWorkShop : int
+    +totalPrice : int
+
+    +calculateImplementationEquipementPrice() : int
+    +calculateImplementationTimeSpentOnSite() : int
+    +calculateImplementationTimeSpentOnWorkShop() : int
+
+    +calculateSitePreparationEquipementPrice() : int
+    +calculateSitePreparationTimeSpentOnSite() : int
+    +calculateSitePreparationTimeSpentOnWorkShop() : int
+
+    +calculateEarthedSocketEquipementPrice() : int
+    +calculateEarthedSocketTimeSpentOnSite() : int
+    +calculateEarthedSocketTimeSpentOnWorkShop() : int
+
+    +calculateSecurityEquipementPrice() : int
+    +calculateSecurityTimeSpentOnSite() : int
+    +calculateSecurityTimeSpentOnWorkShop() : int
+
+
+    +calculateDC_CableEquipementPrice() : int
+    +calculateDC_CableTimeSpentOnSite() : int
+    +calculateDC_CableTimeSpentOnWorkShop() : int
+
+    +calculateFuseBoxEquipementPrice() : int
+    +calculateFuseBoxTimeSpentOnSite() : int
+    +calculateFuseBoxTimeSpentOnWorkShop() : int
+
+    +calculateWasteManagedEquipementPrice() : int
+    +calculateWasteManagedTimeSpentOnSite() : int
+    +calculateWasteManagedTimeSpentOnWorkShop() : int
+
+    +calculateGroundBondEquipementPrice() : int
+    +calculateGroundBondTimeSpentOnSite() : int
+    +calculateGroundBondTimeSpentOnWorkShop() : int
+
+    +calculateDesignOfficeEquipementPrice() : int
+    +calculateDesignOfficeTimeSpentOnSite() : int
+    +calculateDesignOfficeTimeSpentOnWorkShop() : int
+
+    +calculateStructureEquipementPrice() : int
+    +calculateStructureTimeSpentOnSite() : int
+    +calculateStructureTimeSpentOnWorkShop() : int
+
+    +calculateAC_cableEquipementPrice() : int
+    +calculateAC_cableTimeSpentOnSite() : int
+    +calculateAC_cableTimeSpentOnWorkShop() : int
+
+    +calculateConsuelEquipementPrice() : int
+    +calculateConsuelTimeSpentOnSite() : int
+    +calculateConsuelTimeSpentOnWorkShop() : int
+
+    -calculateTotalPrice() : int
+
+    +calculateExcessResellingRentability() : string
+    +calculateTotalResellingRentability() : string
+    +calculateExcessResellingPaybackPerYear() : int[]
+    +calculateTotalResellingPaybackPerYear() : int[]
+
+    +calculateStateBountyTotalReselling() : int
+    +calculateStateBountyExcessReselling() : int
+
+
+    +GlobalDR(individualElecPrice : float, AC_cableSize : float, elecConsumptionOnDay : int, annualConsumption : float, structureLabel : string, distanceWS_Site : float, surfaces : Surface[] , departement : int, chosenInverter : Inverter, chosenPanel : Panel)
+    +GlobalDR(individualElecPrice : float, AC_cableSize : float, elecConsumptionOnDay : int, annualConsumption : float, structureLabel : string, distanceWS_Site : float, surfaces : Surface[] , departement : int, wantedCoefs : [float, float, float])
+}
+
+abstract class CalculatorTemplate {
+    -calculateEquipmentPrice() : int
+    -calculateTimeSpentOnSite() : int
+    -calculateTimeSpentOnWorkShop() : int
+}
+
+class StructureCalculator {
+    -totalPower : float
+    -panelNb : int
+    -microInverter : boolean
+    -structure : Structure
+    -structureCalculator(totalPower : float, panelNb : int, microInverter : boolean, structueLabel : string, client: PrismaClient) : void
+    -calculateEquipmentPrice() : int {overwrite}
+    -calculateTimeSpentOnSite() : int {overwrite}
+    -calculateTimeSpentOnWorkShop() : int {overwrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- structureCalculator
+GlobalDR *-- "1" structureCalculator
+
+object Structure {
+    -label : string
+    -timePerMicro : int
+    -timePerPanel : int
+    -timePerInverter : int 
+    -pricePerWc : float
+}
+
+
+
+
+
+abstract class Rentability {
+    -sunshineTime : float
+    -chosenPanel : Panel
+    -totalPrice : int
+    -calculatePaybackPeriod() : [int, int]
+    -calculatePaybackPerYear() : int[]
+    friend Class : GlobalDR
+}
+
+class RentabilityTotalReselling {
+    -elecSellPrice : {powerLimit : int, pricePerkWc : int}[]
+    -calculatePaybackPeriod() : [int, int] {overWrite}
+    -calculatePaybackPerYear() : int[] {overWrite}
+    -RentabilityTotalReselling(departement : int, chosenPanel : Panel, totalPrice : int, client: PrismaClient) : void
+}
+Rentability <|-- RentabilityTotalReselling
+GlobalDR *-- "1" RentabilityTotalReselling
+
+class RentabilityExcessReselling {
+    -elecConsumptionOnDay : int
+    -annualConsumption : float
+    -individualElecPrice : float
+    -increasePerYear : float[]
+    -elecResellPrice : {powerLimit : int, pricePerkWc : int}[]
+    -calculatePaybackPeriod() : [int, int] {overWrite}
+    -calculatePaybackPerYear() : int[] {overWrite}
+    -RentabilityExcessReselling(departement : int, chosenPanel : Panel, elecConsumptionOnDay : int, annualConsumption : float, individualElecPrice : float, totalPrice : int, client: PrismaClient) : void
+}
+Rentability <|-- RentabilityExcessReselling
+GlobalDR *-- "1" RentabilityExcessReselling
+
+
+
+
+
+
+abstract class StateBounty {
+    -bounties : {powerLimit : int, pricePerkWc : int}[]
+    -totalPower : float
+    -calculateBounty() : int
+    friend Class : GlobalDR
+}
+
+class StateBountyTotalReselling {
+    -StateBountyTotalReselling(totalPower : float, client : PrismaClient) : void
+    -calculateBounty() : int {overWrite}
+}
+StateBounty <|-- StateBountyTotalReselling
+GlobalDR *-- "1" StateBountyTotalReselling
+
+class StateBountyExcessReselling {
+    -StateBountyExcessReselling(totalPower : float, client : PrismaClient) : void
+    -calculateBounty() : int {overWrite}
+}
+StateBounty <|-- StateBountyExcessReselling
+GlobalDR *-- "1" StateBountyExcessReselling
+
+
+
+
+
+
+
+
+
+class PanelCharac {
+    -panels : Panel[]
+    -chosenPanel : Panel
+    -wantedCoefs : {savingMoney : float, quality : float, power : float}
+    -dataPanel : DataPanel[]
+    -panelNb(panelDimension : {X : number, Y : number}, surfaceDimension : {X : number, Y : number})
+    -layoutChoice(panelDimension : {X : number, Y : number}, surfaceDimension : {X : number, Y : number}) : {layout : 'LANDSCAPE' | 'PORTRAIT', panelNumber : number}
+    -calculatePanels() : PanelType[]
+    -calculateMarkPanel({materialGuarantee, ProductionGuarantee, markMaterial, wantedCoefs, relativePower, relativePrice}: CalculateMarkPanel) : number
+    -calculateChosenPanel(wantedCoefs: wantedCoefsType) : PanelType
+    -PanelCharac(surfaces : Surface[], wantedCoefs : {savingMoney : float, quality : float, power : float}, client : PrismaClient) : void
+    friend Class : GlobalDR
+}
+GlobalDR *-- "1" PanelCharac
+object Panel {
+    -model : string
+    -characPerSurface : CharacPerSurface[]
+    -totalPower : float
+    -totalPrice : int
+    -totalNumber : int
+}
+object CharacPerSurface {
+    -panelNumberOnSurface : int
+    -totalPriceOnSurface : int
+    -totalPowerOnSurface : float
+    -pricePerWc : float
+    -layout : string
+    -weightPerSquaredMeter : float
+    -slope : int
+    -surfaceOrientation : string
+}
+object DataPanel {
+    -model : string
+    -power : float
+    -dimension : {x : float, y : float}
+    -price : float 
+    -weight : float
+    -mark : int
+}
+object Surface {
+    -X : float
+    -Y : float
+    -slope : int
+    -surfaceOrientation : string
+}
+
+
+
+
+
+
+class InverterCharac {
+    -inverters : InverterType[]
+    -chosenInverter : InverterType
+    -dataInverters : DataInverter[]
+    -chosenPanel : PanelType
+    -installInverterPrice : number
+    -wantedCoefs : {savingMoney : float, quality : float, power : float}
+    -InverterCharac(client : PrismaClient, wantedCoefs? : wantedCoefsType, chosenPanel : PanelType, label? : string,) : void
+    -calculateChosenInverter(wantedCoefs: {savingMoney : number, quality : number, power : number}) : InverterType
+    -calculateInverterMark({materialMark : number, wantedCoefs : {savingMoney : number, quality : number, power : number}, relativePrice : number} : number
+    -calculateInverters() : InverterType[]
+    friend Class : GlobalDR
+}
+GlobalDR *-- "1" InverterCharac
+
+
+object InverterType {
+    -label : string
+    -microInverter : boolean
+    -models : {model : string, modelNb: number}[]
+    -totalPrice : number
+    -mark : number
+}
+
+object DataInverter {
+    -label : string
+    -model : string
+    -power : number
+    -price : number
+    -mark : number
+    -microInverter : boolean
+}
+
+
+
+
+
+
+
+
+
+
+class AC_CableCalculator {
+    -AC_cableSize : float
+    -totalPower : float
+    -copper : Cable
+    -aluminium : Cable
+    -timePerMeter : int
+    -AC_CableCalculator(AC_cableSize : float, totalPower : float, client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+object Cable {
+    -sectionPrice : {section : int, pricePeMeter : float}[]
+    -timePerMeter : int
+    -sheathPricePerMeter : int
+}
+CalculatorTemplate <|-- AC_CableCalculator
+GlobalDR *-- "1" AC_CableCalculator
+
+
+
+class DC_CableCalculator {
+    -pricePerMeter : number;
+    -timePerString : number;
+    -timePerMicro : number;
+    -microInverter : boolean;
+    -panelNb : number;
+    -microInverter : boolean
+    -DC_CableCalculator(panelNb : int, microInverter : boolean, client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- DC_CableCalculator
+GlobalDR *-- "1" DC_CableCalculator
+
+
+
+class ConsuelCalculator {
+    -consuelFixedPrice : int
+    -consuelVariablePrice : {powerLimit : int, price : int}[]
+    -totalPower : float
+    -ConsuelCalculator(totalPower : float, client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- ConsuelCalculator
+GlobalDR *-- "1" ConsuelCalculator
+
+
+class FuseBoxCalculator {
+  -timeOnSite : int
+  -timeOnWorkShop : int
+  -connectedPrice : int
+  -totalPower : float
+  -fuseBoxPrice : {powerLimit : float, price : float}[]
+  -FuseBoxCalculator(totalPower : float, client : PrismaClient) : void
+  -calculateEquipmentPrice() : int {overWrite}
+  -calculateTimeSpentOnSite() : int {overWrite}
+  -calculateTimeSpentOnWorkShop() : int {overWrite}
+  friend Class : GlobalDR
+}
+CalculatorTemplate <|-- FuseBoxCalculator
+GlobalDR *-- "1" FuseBoxCalculator
+
+
+class WasteManagementCalculator {
+    -wasteManagedPrice : int
+    -WasteManagementCalculator(client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- WasteManagementCalculator
+GlobalDR *-- "1" WasteManagementCalculator
+
+
+class GroundBondCalculator {
+    -groundBondPricePerPanneau : int
+    -panelNb : int
+    -groundBondCalculator(panelNb : int, client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- groundBondCalculator
+GlobalDR *-- "1" groundBondCalculator
+
+
+class DesignOfficeCalculator {
+    -designOfficePrice : int
+    -designOfficeCalculator(client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- designOfficeCalculator
+GlobalDR *-- "1" designOfficeCalculator
+
+
+class ImplementationCalculator {
+    -implementationPrice : int
+    -implementationCalculator(client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- implementationCalculator
+GlobalDR *-- "1" implementationCalculator
+
+
+class SitePreparationCalculator {
+    -sitePreparationPrice : int
+    -sitePreparationCalculator(client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- sitePreparationCalculator
+GlobalDR *-- "1" sitePreparationCalculator
+
+
+class EarthedSocketCalculator {
+    -earthedSocketPrice : int
+    -earthedSocketCalculator(client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- earthedSocketCalculator
+GlobalDR *-- "1" earthedSocketCalculator
+
+
+class SecurityCalculator {
+    -securityPricePerkWc : int
+    -totalPower : float
+    -SecurityCalculator(totalPower : float, client : PrismaClient) : void
+    -calculateEquipmentPrice() : int {overWrite}
+    -calculateTimeSpentOnSite() : int {overWrite}
+    -calculateTimeSpentOnWorkShop() : int {overWrite}
+    friend Class : GlobalDR
+}
+CalculatorTemplate <|-- SecurityCalculator
+GlobalDR *-- "1" SecurityCalculator
+
+
+
+class Route {
+    -Route(routeDistance : int, routeTime : int, timeOnSite : int, client : PrismaClient)
+    -routeDistance : int
+    -routeTime : int 
+    -timeOnSite : int 
+    -minutelyRate : float
+    -calculatePriceRoute() : int
+    -calculateDaysOnSite() : int
+}
+GlobalDR *-- "1" Route
+@enduml

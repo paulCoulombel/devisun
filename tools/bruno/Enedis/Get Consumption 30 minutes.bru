@@ -1,0 +1,26 @@
+meta {
+  name: Get Consumption 30 minutes
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{ENEDIS_BASE_URL}}/metering_data_clc/v5/consumption_load_curve?usage_point_id=12655648759651&start=2024-08-12&end=2024-08-17
+  body: none
+  auth: inherit
+}
+
+params:query {
+  usage_point_id: 12655648759651
+  start: 2024-08-12
+  end: 2024-08-17
+}
+
+headers {
+  Authorization: Bearer {{ENEDIS_TOKEN}}
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+}

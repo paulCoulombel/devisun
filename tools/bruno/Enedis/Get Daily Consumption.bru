@@ -1,0 +1,26 @@
+meta {
+  name: Get Daily Consumption
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{ENEDIS_BASE_URL}}/metering_data_dc/v5/daily_consumption?usage_point_id=32320647321714&start=2024-08-12&end=2025-08-11
+  body: none
+  auth: inherit
+}
+
+params:query {
+  usage_point_id: 32320647321714
+  start: 2024-08-12
+  end: 2025-08-11
+}
+
+headers {
+  Authorization: Bearer {{ENEDIS_TOKEN}}
+  Accept: application/json
+}
+
+settings {
+  encodeUrl: true
+}
